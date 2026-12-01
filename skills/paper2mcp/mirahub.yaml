@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=../../schemas/mirahub.schema.json
+# Generated from upstream.yaml by `mirahub-builder vendor`; do not edit by hand.
+slug: paper2mcp
+version: 0.1.0
+maturity: experimental
+license: MIT
+description:
+  zh: 把论文的 Python、R 或命令行代码仓库转换成经过测试的 MCP 工具：挑选有用的分析步骤，用最小封装调用仓库原有代码，由并行的子 agent
+    分别执行教程、实现工具和独立验证，最后交付可安装的 MCP 服务器压缩包（dist/<repo>-mcp.zip）和
+    USAGE.md。适用于把论文代码变成可复用工具、或继续未完成的转换。需要支持子 agent 并能等待其完成（wait_subagents）的 MIRA
+    引擎；会克隆目标仓库、安装依赖并以你的权限运行其代码，请只用于可信仓库。整个转换通常需要一小时左右。
+author:
+  name: Jiacheng Miao
+  github: jmiao24
+links:
+  repo: https://github.com/jmiao24/Paper2Agent/tree/8c2d059165ef8cdcb70dbea76655b9c2b55b38e6/skills/paper2agent/paper2mcp
+  issues: https://github.com/jmiao24/Paper2Agent/issues
+tags:
+  - domain:general
+  - functionality:integration
+  - functionality:coding
+  - lang:python
+  - mcp
+  - paper2agent
+  - reproducibility
+  - requires:subagents
+  - source:lobehub
