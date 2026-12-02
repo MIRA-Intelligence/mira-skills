@@ -14,7 +14,7 @@ Rerun a paper's key analyses with the tools that wrap its code, and report how c
 - **Never fabricate or round toward the paper.** Every reproduced number must come from a tool output or file you can point to. If a step failed, the claim is not reproduced or not testable; say which and why.
 - **Record exactly what ran**: tool name, every parameter, input file paths, output file paths, and the server version (USAGE.md commit, bundle name). Someone else must be able to rerun it from the evidence package alone.
 - **Fix tolerances before running.** Write them in the plan; do not loosen them after seeing the results.
-- **Data stays where it belongs.** For non-public or patient data use only local MCP servers (installed bundles, stdio). Hosted servers (for example Paper2Agent's Hugging Face Spaces) put uploaded files and outputs at public URLs, so use them only with public data.
+- **Data stays where it belongs.** For non-public or patient data use only local MCP servers (installed bundles, stdio). Hosted servers (for example Paper2Agent's Hugging Face Spaces) put uploaded files and outputs at public URLs, so use them only with public data. In a private conversation an installed bundle server runs offline and sees only the conversation's folder: keep input data and every `output_dir` inside it (under `reproduction/`).
 - **Use the tools, not a rewrite.** If a claim needs an analysis the server does not expose, mark it not testable with this server. Do not reimplement the method to force a result; you may note what extra tool would be needed.
 
 ## Workflow
