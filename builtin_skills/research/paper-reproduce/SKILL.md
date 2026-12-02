@@ -44,7 +44,7 @@ Show the plan to the user before running anything expensive.
 
 ### 3. Run
 
-Call the tools per claim, in the order the paper's pipeline needs. Keep the raw outputs. When a call fails, record the error, try at most one sensible fix (a wrong path, a missing optional parameter), and record that too. Fixed random seeds go in the parameters; if the method is stochastic and the tool allows it, run 3 seeds and report the spread.
+Call the tools per claim, in the order the paper's pipeline needs. Keep the raw outputs. When a call fails, record the error, try at most one sensible fix (a wrong path, a missing optional parameter), and record that too. Use the parameters the paper (or the reference run you compare with) used, not the server's defaults: a default that differs (folds, seeds, thresholds, iterations) is the first thing to fix. Before calling a claim not reproduced, rerun it once with any parameter that differed from the reference; if a parameter cannot be matched, the claim is at most partially reproduced, with that reason. Fixed random seeds go in the parameters; if the method is stochastic and the tool allows it, run 3 seeds and report the spread.
 
 ### 4. Compare and build the evidence package (`reproduction/evidence.md`)
 

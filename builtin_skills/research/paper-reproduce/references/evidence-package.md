@@ -48,7 +48,7 @@ Plan: reproduction/plan.md (tolerances fixed <date>)
 For every claim:
 
 1. The published value matches the paper exactly (re-read the page, figure or table).
-2. The parameters match the paper's methods; any difference is listed with a reason.
+2. The parameters match the paper's methods (or the reference run); a claim marked not reproduced was rerun with every parameter that could be matched, and any remaining difference is listed with a reason.
 3. The tolerance was set in `plan.md` before the run and not changed after.
 4. The reproduced value is present in the cited output file (open it).
 5. The status follows the rubric; "partially" and "not testable" state what is missing.
