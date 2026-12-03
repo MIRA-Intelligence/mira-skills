@@ -13,8 +13,8 @@ author:
   name: Jiacheng Miao
   github: jmiao24
 links:
-  repo: https://github.com/jmiao24/Paper2Agent/tree/8c2d059165ef8cdcb70dbea76655b9c2b55b38e6/skills/paper2agent/paper2mcp
-  issues: https://github.com/jmiao24/Paper2Agent/issues
+  repo: https://github.com/ChenglongWang/Paper2Agent/tree/8447e23af0c14bdd1e3b2508b4f97f4fb8abb810/skills/paper2agent/paper2mcp
+  issues: https://github.com/ChenglongWang/Paper2Agent/issues
 tags:
   - domain:general
   - functionality:integration

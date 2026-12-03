@@ -61,8 +61,10 @@ sources:
     license: MIT
     author: { name: GPTomics, github: GPTomics }
   paper2agent:
-    repo: jmiao24/Paper2Agent
-    ref: 8c2d059165ef8cdcb70dbea76655b9c2b55b38e6
+    # MIRA's fork: upstream main 8c2d059 + output-delivery fixes
+    # (ChenglongWang/Paper2Agent#1 no .venv in the ZIP, #2 one default output dir).
+    repo: ChenglongWang/Paper2Agent
+    ref: 8447e23af0c14bdd1e3b2508b4f97f4fb8abb810
     license: MIT
     author: { name: Jiacheng Miao, github: jmiao24 }
 
@@ -134,8 +136,6 @@ skills:
   # parallel and the coordinator waits for them); older engines lose the barrier.
   # It clones the target repo, installs its dependencies and runs its code with
   # the user's permissions. agents/openai.yaml is Codex-only metadata.
-  # Bump `ref` once jmiao24/Paper2Agent#29 (no .venv in the ZIP) and #30
-  # (one default output dir, never the cwd) are merged.
   - { slug: paper2mcp, source: paper2agent, path: skills/paper2agent/paper2mcp, maturity: experimental,
       exclude: [agents],
       tags: [domain:general, functionality:integration, functionality:coding, lang:python, mcp, paper2agent, reproducibility, requires:subagents],
