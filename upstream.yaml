@@ -60,6 +60,13 @@ sources:
     ref: d91ed3d563019e649dc854c56ccd62551359488a
     license: MIT
     author: { name: GPTomics, github: GPTomics }
+  paper2agent:
+    # MIRA's fork: upstream main 8c2d059 + output-delivery fixes
+    # (ChenglongWang/Paper2Agent#1 no .venv in the ZIP, #2 one default output dir).
+    repo: ChenglongWang/Paper2Agent
+    ref: 8447e23af0c14bdd1e3b2508b4f97f4fb8abb810
+    license: MIT
+    author: { name: Jiacheng Miao, github: jmiao24 }
 
 skills:
   # ── Document processing ────────────────────────────────────────────────
@@ -125,6 +132,14 @@ skills:
   - { slug: ml-paper-writing, source: claude-scholar, path: skills/ml-paper-writing,
       tags: [domain:general, functionality:writing, latex, neurips, icml, iclr, paper-writing],
       description: { zh: "为 NeurIPS、ICML、ICLR、ACL、AAAI、COLM 撰写可发表水准的 ML/AI 论文。适用于基于研究代码仓库起草论文、开展文献综述、查找相关工作、核实引用或准备最终版（camera-ready）投稿。包含 LaTeX 模板、引用核查工作流以及论文检索/评估标准。" } }
+  # Needs a MIRA engine with `wait_subagents` (spawned agents run each stage in
+  # parallel and the coordinator waits for them); older engines lose the barrier.
+  # It clones the target repo, installs its dependencies and runs its code with
+  # the user's permissions. agents/openai.yaml is Codex-only metadata.
+  - { slug: paper2mcp, source: paper2agent, path: skills/paper2agent/paper2mcp, maturity: experimental,
+      exclude: [agents],
+      tags: [domain:general, functionality:integration, functionality:coding, lang:python, mcp, paper2agent, reproducibility, requires:subagents],
+      description: { zh: "把论文的 Python、R 或命令行代码仓库转换成经过测试的 MCP 工具：挑选有用的分析步骤，用最小封装调用仓库原有代码，由并行的子 agent 分别执行教程、实现工具和独立验证，最后交付可安装的 MCP 服务器压缩包（dist/<repo>-mcp.zip）和 USAGE.md。适用于把论文代码变成可复用工具、或继续未完成的转换。需要支持子 agent 并能等待其完成（wait_subagents）的 MIRA 引擎；会克隆目标仓库、安装依赖并以你的权限运行其代码，请只用于可信仓库。整个转换通常需要一小时左右。" } }
 
   # ── Programming ────────────────────────────────────────────────────────
   - { slug: systematic-debugging, source: obra, path: skills/systematic-debugging,
