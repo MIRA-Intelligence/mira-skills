@@ -16,7 +16,7 @@ helper_tools:
       Extract text from a research paper PDF and detect candidate source
       repository URLs (GitHub/GitLab/Codeberg) in 1 deterministic call without
       creating temporary environments or running shell probing commands.
-    command: ["{runtime_python}", "{skill_root}/scripts/extract_pdf.py"]
+    command: [uv, run, --no-project, --python, ">=3.11", --with, pypdf, python, -B, "{skill_root}/scripts/extract_pdf.py"]
     timeout_seconds: 120
     parameters:
       pdf_path:
@@ -35,7 +35,7 @@ helper_tools:
       source_tree SHA-256), create an isolated <repo-name>-env venv, write
       .pipeline/language.json, write Stage 0 markers, and initialize schema-1
       reports/agent-runs.json.
-    command: ["{runtime_python}", "{skill_root}/scripts/bootstrap.py"]
+    command: [uv, run, --no-project, --python, ">=3.11", python, -B, "{skill_root}/scripts/bootstrap.py"]
     timeout_seconds: 240
     sets_project_root_from: project_dir
     scope_project_root_to_workspace: true
@@ -66,7 +66,7 @@ helper_tools:
       Check collected evidence and derive the scanner inventory, the list of
       verification assignments, or per-module acceptance cases. Record actual
       runs in reports/agent-runs.json before extraction and verification.
-    command: ["{runtime_python}", "{skill_root}/scripts/handoff.py", "--project-root", "{project_root}"]
+    command: [uv, run, --no-project, --python, ">=3.11", python, -B, "{skill_root}/scripts/handoff.py", "--project-root", "{project_root}"]
     parameters:
       phase:
         type: string
@@ -190,5 +190,5 @@ stages:
       paper2mcp_handoff(phase="complete"), then write `.pipeline/delivery_done`.
 
 completion_gate:
-  command: '"{runtime_python}" "{skill_root}/scripts/handoff.py" --project-root "{project_root}" --phase complete'
+  command: 'uv run --no-project --python ">=3.11" python -B "{skill_root}/scripts/handoff.py" --project-root "{project_root}" --phase complete'
   timeout_seconds: 90

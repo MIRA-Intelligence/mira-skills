@@ -41,7 +41,7 @@ def _infer_repo_name(repo_source: str, explicit_name: str = "") -> str:
     cleaned = repo_source.strip().rstrip("/")
     if cleaned.endswith(".git"):
         cleaned = cleaned[:-4]
-    tail = cleaned.rsplit("/", 1)[-1]
+    tail = cleaned.replace("\\", "/").rstrip("/").rsplit("/", 1)[-1]
     return re.sub(r"[^A-Za-z0-9._-]+", "-", tail).strip("-") or "repo"
 
 
@@ -195,11 +195,11 @@ def main() -> int:
     # 3. Create isolated project venv unless skipped.
     route = _detect_route(repo_dest, args.route)
     env_dir = resolve(project_root, f"{repo_name}-env")
-    project_python = env_dir / "bin" / "python"
+    project_python = env_dir / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
     if not args.skip_venv and route == "python" and not project_python.exists():
         uv_bin = shutil.which("uv")
         if uv_bin:
-            proc = subprocess.run([uv_bin, "venv", str(env_dir)], capture_output=True, text=True, check=False)
+            proc = subprocess.run([uv_bin, "venv", "--python", sys.executable, str(env_dir)], capture_output=True, text=True, check=False)
         else:
             proc = subprocess.run([sys.executable, "-m", "venv", str(env_dir)], capture_output=True, text=True, check=False)
         if proc.returncode != 0:

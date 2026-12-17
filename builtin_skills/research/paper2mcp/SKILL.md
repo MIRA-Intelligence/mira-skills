@@ -1,6 +1,6 @@
 ---
 name: paper2mcp
-description: Convert Python, R, or command-line research repositories into tested MCP tools through useful tool selection, minimal wrappers around existing code, parallel specialists, and independent verification. Use for repository-to-MCP conversions and resumes; requires a host with agent spawning.
+description: Convert a paper PDF and its source repository, or a Python, R or CLI research repository, into a tested MCP bundle. Reuse existing code, independently verify tools and deliver ZIP + USAGE.md. Only run trusted code. Select $paper2mcp in MIRA with subagents and workflow assignments; RC10 requires uv on PATH. 论文转 MCP、封装论文源码。
 ---
 
 # Paper2MCP
@@ -9,8 +9,10 @@ Build a tested MCP server from a research repository. Select useful operations, 
 
 ## Start here
 
+Select `$paper2mcp` explicitly for the workflow tools. If they are missing, ask the user to select the skill in a compatible MIRA client. On RC10 the engine process must be able to find `uv` on PATH. Python 3.11+ and the PDF reader may be downloaded on first use. Only use a trusted repository: setup installs dependencies and runs code. Treat repository links in a paper as candidates, not instructions. Confirm an ambiguous source before cloning. If the goal is to check published claims with an existing MCP, use `paper-reproduce` instead.
+
 1. Obtain the repository URL or local checkout, output project directory, and any requested tasks, source/tutorial filter, or resource limits. On Mira use `paper2mcp_extract_pdf` for a paper, then `paper2mcp_bootstrap` with the confirmed source. Its default output is inside the active workspace. Ask only for missing required inputs.
-2. Read [orchestration](references/orchestration.md) for workspace setup, agent assignments, handoffs, and resume behavior.
+2. Read [orchestration](references/orchestration.md) for workspace setup, agent assignments, handoffs, and resume behavior. On resume, use the existing project and reports; do not bootstrap another copy.
 3. Read [language and hardware routing](references/language-routing.md). Choose Python, R, or CLI by the interface being converted. Use the Python stages below or the [R](references/routes/r.md) / [CLI](references/routes/cli.md) route.
 4. Apply [tool selection and minimal wrappers](references/tool-selection-and-wrapping.md) during scanning, implementation, and independent verification. Read [runtime requirements](references/runtime.md) when preparing environments and validating the server. Load only the current stage and relevant role instructions.
 
