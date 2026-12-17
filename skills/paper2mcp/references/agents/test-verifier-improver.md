@@ -26,6 +26,8 @@ If faithful behavior cannot be verified, record the unresolved failure and reque
 
 ## Handoff
 
+**When `submit_result` is available:** submit one [verification object](../../schemas/verifier.json) containing both the evidence and `acceptance_cases`. Use the assigned `module` and `implementation_run_id` exactly. Include actual post-test `tested_files` hashes. Report unresolved failures as `success: false`; never fabricate a pass. Keep test files and logs on disk, but do not write either JSON report yourself. The host saves the submission, and the coordinator derives the cases. The file instructions below specify contents and the fallback on other hosts.
+
 Write the assigned `reports/verification-<module>.json` with source-call review, necessary adaptations, scientific comparisons, changed-input/error checks, actual commands/exits, test totals, attempts/repairs, exclusions, and limitations. Record the implementation run ID and hashes of every production file actually covered, including both Python and R files where applicable. Separately identify read-only shared dependencies.
 
 Write `reports/mcp-acceptance-<module>.json` using the runtime-acceptance schema: at least one successful case per exposed tool, input schema expectations, relevant error cases, and repeated artifact calls. Provide scientific artifact comparisons when transport assertions alone cannot validate content.

@@ -35,6 +35,16 @@ Give each worker its stage prompt, role instructions, relevant selection/runtime
 
 The environment manager owns dependency changes. A worker needing a package requests a serialized installation through the coordinator before resuming. Shared production helpers need an explicit owner and coordinated verification of every affected module. Workers must not race installations or edit each other's artifacts.
 
+## Mira structured handoffs
+
+Use these rules when `paper2mcp_handoff` is available, across Python, R and CLI. They supersede instructions to manually write the scanner and module-verifier JSON files.
+
+1. Dispatch by `assignment` exactly as listed in `spawn`. Give the worker the actual paths, role instructions and scope. Only the scanner and module verifiers receive `submit_result`; they still use normal tools for investigation, tests, artifacts and repairs. A correction to a rejected submission is not another independent verification run.
+2. Collect actual IDs with `wait_subagents`. If a wait times out, wait for the same pending IDs. Use `reports/host-subagent-events.jsonl` for observed UTC times and `delivery.path` / `delivery.sha256` for submitted bytes. Keep the schema-1 `role` and `task` separate: `verifier:fit` means role `verifier`, task `fit`. Preserve a byte-identical attempt copy before retrying. Never rewrite a submitted report to fix it.
+3. Inspect the actual outcome (`scan_metadata.success` or `success`), not just the host status. Record failures and missing deliveries honestly with distinct attempt reports. Retry a failed job with a fresh ID or report a blocker. A failed selection or verification is not permission to write a success marker.
+4. The `scanner` handoff derives the filtered inventory; still run the `setup` and `execution` validators. The `extraction`, `verification` and `complete` handoffs include their corresponding workflow validators. After implementation changes invalidate downstream markers, return to extraction and regenerate the manifest from current records. Do not rerun extraction after authorized verifier repairs; use verification on the repaired revision.
+5. At final delivery, `paper2mcp_handoff(phase="complete")` cross-checks the submitted evidence and workflow state. It cannot replace running the MCP in both environments, comparing scientific results or independently testing the extracted ZIP.
+
 ## Records, retries, and completion
 
 Maintain `reports/agent-runs.json` from actual host events using [workflow state](workflow-state.md), schema 1. Record agent IDs, UTC times, ownership, terminal status, immutable report hashes, produced files, and implementation/verifier links. Pin source identity and tested production files, including R scripts.

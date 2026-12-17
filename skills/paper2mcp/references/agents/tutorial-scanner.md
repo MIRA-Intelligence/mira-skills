@@ -12,6 +12,8 @@ For each selected tool, identify the actual callable/command/code section, sourc
 
 ## Reports
 
+**When `submit_result` is available:** submit one [full selection object](../../schemas/scanner.json) with `suggested_tools` on included entries. Do not write either report yourself. The host saves the full report and the coordinator derives the filtered file from it. Set `scan_metadata.success` and counts honestly, explaining any blocked or empty selection. Submission ends your task. The file instructions below describe the content and the fallback for other hosts.
+
 Write `reports/tutorial-scanner.json` with `scan_metadata`, `tutorials`, and `tool_review`:
 
 - `scan_metadata`: repository name, paper name if known, scan date, counts of evaluated/included source files, success, and explanation.

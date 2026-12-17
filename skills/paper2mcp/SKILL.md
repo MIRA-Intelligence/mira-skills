@@ -9,7 +9,7 @@ Build a tested MCP server from a research repository. Select useful operations, 
 
 ## Start here
 
-1. Obtain the repository URL or local checkout, output project directory, and any requested tasks, source/tutorial filter, or resource limits. Ask only for missing required inputs.
+1. Obtain the repository URL or local checkout, output project directory, and any requested tasks, source/tutorial filter, or resource limits. On Mira use `paper2mcp_extract_pdf` for a paper, then `paper2mcp_bootstrap` with the confirmed source. Its default output is inside the active workspace. Ask only for missing required inputs.
 2. Read [orchestration](references/orchestration.md) for workspace setup, agent assignments, handoffs, and resume behavior.
 3. Read [language and hardware routing](references/language-routing.md). Choose Python, R, or CLI by the interface being converted. Use the Python stages below or the [R](references/routes/r.md) / [CLI](references/routes/cli.md) route.
 4. Apply [tool selection and minimal wrappers](references/tool-selection-and-wrapping.md) during scanning, implementation, and independent verification. Read [runtime requirements](references/runtime.md) when preparing environments and validating the server. Load only the current stage and relevant role instructions.
@@ -26,6 +26,16 @@ Build a tested MCP server from a research repository. Select useful operations, 
 | 6. Documentation and ZIP delivery | [Documentation](references/prompts/usage-documentation.md) and [output delivery](references/output-delivery.md) | Coordinator and independent delivery verifier | `delivery_done` |
 
 R and CLI have their own environment and transport instructions. They share selection, source reuse, agent independence, and completion requirements.
+
+## Mira assignments
+
+When the host exposes `paper2mcp_handoff`, follow the live stage's `spawn` schema. `assignment` is a workflow job, independent of any Team `role` or display label.
+
+- Stage 1: use `assignment="environment"` (normal work) and `assignment="scanner"` (structured selection) concurrently. Collect both with `wait_subagents`. Call `paper2mcp_handoff(phase="scanner")` to derive the included inventory before reviewing selection.
+- Stages 2 and 3a: use ordinary `spawn` without `assignment`. After collecting all implementers and recording their work, `paper2mcp_handoff(phase="extraction")` checks the existing extraction gate and creates `.pipeline/verification-tasks.json`. Never edit this task list by hand.
+- Stage 3b: dispatch every `assignment="verifier:<module>"` from that list to a fresh worker. After collection, review the verdicts, record actual attempts and call `paper2mcp_handoff(phase="verification")` for the verification gate and per-module cases. The independent ZIP delivery check remains an ordinary task.
+
+Tell only Scanner and module Verifiers to end with `submit_result(result=...)`. A host receipt confirms **delivery**, not a passing verdict. Use [the Mira handoff rules](references/orchestration.md#mira-structured-handoffs) for retries, state and final validation. Hosts without these tools retain the file-based process below.
 
 ## Essential requirements
 
