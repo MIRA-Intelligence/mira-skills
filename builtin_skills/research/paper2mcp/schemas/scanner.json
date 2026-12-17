@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Paper2MCP full scanner report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["scan_metadata", "tutorials", "tool_review"],
+  "properties": {
+    "scan_metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository_name", "scan_date", "evaluated_count", "included_count", "success", "explanation"],
+      "properties": {
+        "repository_name": {"type": "string", "pattern": "\\S"},
+        "paper_name": {"type": "string", "pattern": "\\S"},
+        "scan_date": {"type": "string", "format": "date"},
+        "evaluated_count": {"type": "integer", "minimum": 0},
+        "included_count": {"type": "integer", "minimum": 0},
+        "success": {"type": "boolean"},
+        "explanation": {"type": "string", "pattern": "\\S"}
+      }
+    },
+    "tutorials": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "title", "description", "type", "include_in_tools", "reason_for_include_or_exclude"],
+        "properties": {
+          "path": {"type": "string", "pattern": "\\S", "description": "Repository-relative POSIX path."},
+          "title": {"type": "string", "pattern": "\\S"},
+          "description": {"type": "string", "pattern": "\\S"},
+          "type": {"enum": ["notebook", "script", "markdown", "documentation"]},
+          "include_in_tools": {"type": "boolean"},
+          "reason_for_include_or_exclude": {"type": "string", "pattern": "\\S"},
+          "suggested_tools": {
+            "description": "Only tools owned by this source. A supporting example can have an empty list.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["tool_name", "source_section", "description", "primary_input", "outputs", "applicable_to_new_data"],
+              "properties": {
+                "tool_name": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+                "source_section": {"type": "string", "pattern": "\\S"},
+                "description": {"type": "string", "pattern": "\\S"},
+                "primary_input": {"type": "string", "pattern": "\\S"},
+                "outputs": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "\\S"}},
+                "applicable_to_new_data": {"type": "boolean"}
+              }
+            }
+          }
+        },
+        "if": {"properties": {"include_in_tools": {"const": true}}},
+        "then": {"required": ["suggested_tools"]},
+        "else": {"properties": {"suggested_tools": {"maxItems": 0}}}
+      }
+    },
+    "tool_review": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["task", "inputs", "outputs", "implementation", "verification_source", "decision", "reason"],
+        "properties": {
+          "task": {"type": "string", "pattern": "\\S"},
+          "inputs": {"type": "string", "pattern": "\\S"},
+          "outputs": {"type": "string", "pattern": "\\S"},
+          "implementation": {
+            "type": "string", "pattern": "\\S",
+            "description": "Pinned source path and callable, bounded command or code section; explain missing bindings."
+          },
+          "verification_source": {
+            "type": "string", "pattern": "\\S",
+            "description": "Example/test or documented call, traceable input and result to compare; note blockers."
+          },
+          "decision": {"enum": ["expose", "internal", "merge", "defer", "omit"]},
+          "reason": {"type": "string", "pattern": "\\S"},
+          "tool_name": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+          "module": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+          "merged_into": {"type": "string", "pattern": "\\S"}
+        },
+        "allOf": [
+          {"if": {"properties": {"decision": {"const": "expose"}}}, "then": {"required": ["tool_name", "module"]}},
+          {"if": {"properties": {"decision": {"const": "merge"}}}, "then": {"required": ["merged_into"]}}
+        ]
+      }
+    }
+  }
+}

@@ -35,11 +35,14 @@ When skills reference large local documentation or logs, MIRA utilizes built-in 
 
 ## 🧩 MIRA Hub skills
 
-`skills/` is the source of truth for skills published on **MIRA Hub** — the
-research-focused skill marketplace at
-<https://hub.mira-intelligence.com/>.
+**[MIRA Hub](https://hub.mira-intelligence.com/)** publishes `skills/<slug>/`.
+An engine built-in can also opt in by placing `mirahub.yaml` directly in
+`builtin_skills/<group>/<slug>/`. Use one location per slug, never both.
+The registry validates and packages the same files that ship with the engine.
+For example, `builtin_skills/research/paper2mcp/` is a maintained adaptation
+of Paper2Agent, not an automatically refreshed `upstream.yaml` entry.
 
-Each skill is a single folder under [`skills/`](./skills) shaped like:
+Each Hub-only skill is a single folder under [`skills/`](./skills) shaped like:
 
 ```
 skills/<slug>/

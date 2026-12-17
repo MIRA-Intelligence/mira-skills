@@ -1,0 +1,194 @@
+schema_version: 1
+name: paper2mcp
+state_dir: .pipeline
+state_file: reports/agent-runs.json
+audit_log: reports/host-subagent-events.jsonl
+max_gate_retries: 2
+allow_user_clarification: true
+
+exempt_exec_patterns:
+  - "scripts/verify_workflow.py"
+  - "scripts/verify_mcp_server.py"
+
+helper_tools:
+  - name: paper2mcp_extract_pdf
+    description: >-
+      Extract text from a research paper PDF and detect candidate source
+      repository URLs (GitHub/GitLab/Codeberg) in 1 deterministic call without
+      creating temporary environments or running shell probing commands.
+    command: [uv, run, --no-project, --python, ">=3.11", --with, pypdf, python, -B, "{skill_root}/scripts/extract_pdf.py"]
+    timeout_seconds: 120
+    parameters:
+      pdf_path:
+        type: string
+        description: "Absolute path to the input paper PDF."
+        required: true
+      output_path:
+        type: string
+        description: "Optional output text path (defaults to <workspace>/paper_text.txt)."
+        required: false
+
+  - name: paper2mcp_bootstrap
+    description: >-
+      Execute Paper2MCP Stage 0 deterministically in 1 call: create the project
+      directory tree, clone/copy repo/<repo-name> with pinned commit SHA (or
+      source_tree SHA-256), create an isolated <repo-name>-env venv, write
+      .pipeline/language.json, write Stage 0 markers, and initialize schema-1
+      reports/agent-runs.json.
+    command: [uv, run, --no-project, --python, ">=3.11", python, -B, "{skill_root}/scripts/bootstrap.py"]
+    timeout_seconds: 240
+    sets_project_root_from: project_dir
+    scope_project_root_to_workspace: true
+    parameters:
+      repo_source:
+        type: string
+        description: "Git repository URL or local checkout directory path."
+        required: true
+      project_dir:
+        type: string
+        description: "Optional output subdirectory name inside the active workspace (defaults to <repo-name>-mcp)."
+        required: false
+      repo_name:
+        type: string
+        description: "Optional repo folder name under repo/ (defaults to repo basename)."
+        required: false
+      route:
+        type: string
+        description: "Language route: auto (default), python, r, or cli."
+        required: false
+      skip_venv:
+        type: boolean
+        description: "Skip creating the isolated Python venv (e.g. for pure R/CLI routes)."
+        required: false
+
+  - name: paper2mcp_handoff
+    description: >-
+      Check collected evidence and derive the scanner inventory, the list of
+      verification assignments, or per-module acceptance cases. Record actual
+      runs in reports/agent-runs.json before extraction and verification.
+    command: [uv, run, --no-project, --python, ">=3.11", python, -B, "{skill_root}/scripts/handoff.py", "--project-root", "{project_root}"]
+    parameters:
+      phase:
+        type: string
+        description: "scanner, extraction, verification or complete"
+        required: true
+
+stages:
+  - id: bootstrap
+    title: "Stage 0 — Paper Extraction & Project Bootstrap"
+    coordinator_mode: direct
+    markers:
+      - .pipeline/project_setup_done
+      - .pipeline/source_setup_done
+      - .pipeline/workspace_setup_done
+    prompt_hint: >-
+      If given a paper PDF, call `paper2mcp_extract_pdf` once to extract text and
+      locate the repository URL. Call `paper2mcp_bootstrap` with `repo_source`;
+      omit `project_dir` unless the user specified a workspace subdirectory.
+
+  - id: setup
+    title: "Stage 1 — Environment Setup & Tool Selection"
+    coordinator_mode: delegate
+    required_roles: [environment, scanner]
+    assignments:
+      - role: scanner
+        budget: {max_iterations: 60, reserve_finalization: 5}
+        output:
+          schema: schemas/scanner.json
+          destination: reports/tutorial-scanner.json
+          max_retries: 2
+    max_coordinator_exec: 4
+    lock_exec_until_wait: true
+    markers:
+      - .pipeline/environment_and_selection_done
+    prompt_hint: >-
+      Spawn assignment="environment" (ordinary) and assignment="scanner"
+      (submit_result with full selection and suggested_tools) concurrently.
+      After wait_subagents call paper2mcp_handoff(phase="scanner"), review both
+      reports and record the actual runs in reports/agent-runs.json. Only after
+      verify_workflow.py --through setup passes write .pipeline/environment_and_selection_done.
+
+  - id: execution
+    title: "Stage 2 — Source Execution & Reference Results"
+    coordinator_mode: delegate
+    required_roles: [executor]
+    max_coordinator_exec: 4
+    lock_exec_until_wait: true
+    markers:
+      - .pipeline/reference_execution_done
+    prompt_hint: >-
+      Spawn parallel `executor` specialists (one per selected tutorial/source)
+      via `spawn`, collect via `wait_subagents`, record runs in
+      reports/agent-runs.json, run `verify_workflow.py --through execution`,
+      then write `.pipeline/reference_execution_done`.
+
+  - id: extraction
+    title: "Stage 3a — Implementation"
+    coordinator_mode: delegate
+    required_roles: [implementer]
+    max_coordinator_exec: 4
+    markers: [.pipeline/verification-tasks.json]
+    prompt_hint: >-
+      Spawn ordinary implementers per module without assignment. Collect all via
+      wait_subagents and record produced_files and their hashes. Then call
+      paper2mcp_handoff(phase="extraction"); only this gate generates verification-tasks.json.
+
+  - id: verification
+    title: "Stage 3b — Independent Verification"
+    coordinator_mode: delegate
+    assignments:
+      - role: verifier
+        for_each:
+          manifest: .pipeline/verification-tasks.json
+          key: module
+          bind: [implementation_run_id]
+        budget: {max_iterations: 100, reserve_finalization: 5}
+        output:
+          schema: schemas/verifier.json
+          destination: reports/verification-{item}.json
+          max_retries: 2
+    max_coordinator_exec: 4
+    lock_exec_until_wait: true
+    markers:
+      - .pipeline/implementation_and_verification_done
+    prompt_hint: >-
+      Spawn a fresh assignment="verifier:<module>" for each listed module.
+      Include the matching implementation_run_id and require submit_result with
+      tested_files and acceptance_cases. Collect via wait_subagents, inspect
+      success, record actual runs, and call paper2mcp_handoff(phase="verification").
+      Only on pass write .pipeline/implementation_and_verification_done.
+
+  - id: mcp_integration
+    title: "Stage 4 — MCP Server Integration"
+    coordinator_mode: direct
+    markers:
+      - .pipeline/mcp_integration_done
+    prompt_hint: >-
+      Integrate only verified tools into the project's MCP entry point, prepare
+      reports/expected-mcp-tools.json and reports/mcp-acceptance-cases.json,
+      run the project stdio acceptance cases, then write `.pipeline/mcp_integration_done`.
+
+  - id: runtime_validation
+    title: "Stage 5 — Runtime Installation Validation"
+    coordinator_mode: direct
+    markers:
+      - .pipeline/runtime_validation_done
+    prompt_hint: >-
+      Run `verify_mcp_server.py` in both the project environment and a fresh
+      isolated runtime, record reports/mcp-project-environment.json and
+      reports/mcp-clean-environment.json, then write
+      `.pipeline/runtime_validation_done`.
+
+  - id: delivery
+    title: "Stage 6 — Documentation & ZIP Delivery"
+    coordinator_mode: direct
+    markers:
+      - .pipeline/delivery_done
+    prompt_hint: >-
+      Write recipient-facing USAGE.md, package dist/<repo-name>-mcp.zip
+      (excluding venv/git/caches), run independent extraction acceptance and
+      paper2mcp_handoff(phase="complete"), then write `.pipeline/delivery_done`.
+
+completion_gate:
+  command: 'uv run --no-project --python ">=3.11" python -B "{skill_root}/scripts/handoff.py" --project-root "{project_root}" --phase complete'
+  timeout_seconds: 90
