@@ -28,11 +28,15 @@ def artifact(root, name):
 def publish(path, value):
     """Publish complete bytes atomically, without replacing a concurrent write."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.NamedTemporaryFile("w", dir=path.parent, encoding="utf-8") as handle:
-        json.dump(value, handle, indent=2, allow_nan=False)
-        handle.write("\n")
-        handle.flush()
+    # Windows cannot link a still-open delete-on-close temporary file.
+    handle = tempfile.NamedTemporaryFile("w", dir=path.parent, encoding="utf-8", delete=False)
+    try:
+        with handle:
+            json.dump(value, handle, indent=2, allow_nan=False)
+            handle.write("\n")
         os.link(handle.name, path)
+    finally:
+        Path(handle.name).unlink(missing_ok=True)
 
 
 def check_equal(actual, expected, name):

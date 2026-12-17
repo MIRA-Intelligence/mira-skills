@@ -6,7 +6,7 @@ maturity: experimental
 license: MIT
 description:
   zh: 从论文 PDF 查找源码，或直接把 Python、R、CLI 研究仓库封装为 MCP。复用原代码，并行实施和独立验证后交付 ZIP 和 USAGE.md。
-    在 MIRA 中显式选择 $paper2mcp；需要支持工作流派单的引擎，RC10 需在引擎 PATH 中提供 uv。已内置时无需另装。会安装依赖并执行代码，请仅使用可信仓库。
+    在普通聊天（Quick Chat）中显式选择 $paper2mcp；需要支持工作流派单的引擎，RC10 需在引擎 PATH 中提供 uv。已内置时无需另装。会安装依赖并执行代码，请仅使用可信仓库。
 author:
   name: Jiacheng Miao
   github: jmiao24
