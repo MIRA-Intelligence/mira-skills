@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=../../schemas/mirahub.schema.json
+slug: health-vietnam-lab-interpreter
+version: 0.1.0
+maturity: beta
+license: CC-BY-4.0
+description:
+  zh: 基于 Health Vietnam 零鉴权远程 MCP 服务与多语言循证医学库，辅助进行常规检验指标（HbA1c、血脂谱、CKD-EPI 2021 eGFR、FIB-4、HOMA-IR/TyG 及 SI mmol/L 与 mg/dL 单位换算）的科普解读与换算，仅供教育参考，不用于临床诊断。
+author:
+  name: Health Vietnam
+  github: healthvietnam
+  url: https://healthvietnam.com
+homepage: https://healthvietnam.com/en/tools
+links:
+  repo: https://github.com/healthvietnam/healthvietnam.com/tree/main/skills/lab-result-interpreter
+  docs: https://github.com/healthvietnam/healthvietnam.com/tree/main/mcp
+  issues: https://github.com/healthvietnam/healthvietnam.com/issues
+tags:
+  - domain:clinical
+  - domain:epidemiology
+  - functionality:analysis
+  - functionality:integration
+  - mcp
+  - calculators
+  - lab-interpretation
+  - multilingual
